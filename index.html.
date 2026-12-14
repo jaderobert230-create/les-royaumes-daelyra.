@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Les Royaumes d'Aëlyra</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10152b;color:white;font-family:Arial;overflow:hidden}
+#game{width:100vw;height:100vh;display:block}
+#ui{position:absolute;top:15px;left:15px;right:15px;pointer-events:none}
+.panel{background:#10152bcc;padding:12px;border:1px solid #b99a50;border-radius:12px;width:max-content;max-width:100%}
+#health{width:180px;height:12px;background:#51212a;border-radius:10px;margin-top:8px}
+#healthbar{width:100%;height:100%;background:#32ce79;border-radius:10px}
+#actions{position:absolute;bottom:25px;right:20px;display:flex;gap:10px}
+button{background:#9b713b;color:white;border:1px solid #f4d18c;padding:14px;border-radius:12px;font-weight:bold}
+#message{position:absolute;bottom:100px;left:15px;background:#10152bcc;padding:10px;border-radius:8px}
+</style>
+</head>
+<body>
+<div id="ui">
+ <div class="panel">
+  <strong>LES ROYAUMES D'AËLYRA</strong>
+  <div>Héros : Aëlyra</div>
+  <div>Niveau : 1 | Mana : ∞</div>
+  <div id="health"><div id="healthbar"></div></div>
+  <small>Vie : <span id="hp">100</span>/100</small>
+ </div>
+</div>
+<div id="message">Bienvenue dans les Royaumes d'Aëlyra !</div>
+<div id="actions">
+ <button onclick="move(1,0)">➜</button>
+ <button onclick="move(-1,0)">⬅</button>
+ <button onclick="attack()">✨ Magie</button>
+</div>
+<canvas id="game"></canvas>
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+let x=0,y=0,hp=100,angle=0,magic=[];
+let enemies=[
+{x:180,y:90,hp:3},
+{x:-190,y:-100,hp:3},
+{x:120,y:-190,hp:3}
+];
+function resize(){
+ canvas.width=innerWidth*devicePixelRatio;
+ canvas.height=innerHeight*devicePixelRatio;
+ ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+}
+addEventListener("resize",resize);resize();
+function move(dx,dy){
+ x+=dx*25;y+=dy*25;
+ document.getElementById("message").textContent="Tu explores le royaume...";
+}
+function attack(){
+ let e=enemies.find(e=>e.hp>0);
+ if(e){
+ e.hp--;
+ magic.push({x:e.x,y:e.y,t:20});
+ document.getElementById("message").textContent="✨ Éclair magique !";
+ if(e.hp<=0)document.getElementById("message").textContent="Monstre vaincu !";
+ }else{
+ document.getElementById("message").textContent="Le royaume est paisible...";
+ }
+}
+function draw(){
+ const w=innerWidth,h=innerHeight;
+ ctx.clearRect(0,0,w,h);
+ ctx.fillStyle="#182b32";ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.translate(w/2,h/2);
+ // Sol fantastique
+ ctx.fillStyle="#294a38";ctx.fillRect(-w,-h,w*2,h*2);
+ // Chemin
+ ctx.strokeStyle="#927d5a";ctx.lineWidth=110;
+ ctx.beginPath();ctx.moveTo(-w,100);ctx.lineTo(w,-100);ctx.stroke();
+ // Herbe
+ for(let i=0;i<100;i++){
+ let gx=Math.sin(i*89)*w,gy=Math.cos(i*31)*h;
+ ctx.fillStyle="#456b43";ctx.fillRect(gx,gy,5,12);
+ }
+ // Arbres
+ for(let i=0;i<35;i++){
+ let tx=Math.sin(i*72)*w,ty=Math.cos(i*39)*h;
+ ctx.fillStyle="#583d2b";ctx.fillRect(tx-5,ty,10,35);
+ ctx.fillStyle="#1d683e";ctx.beginPath();ctx.arc(tx,ty,22,0,Math.PI*2);ctx.fill();
+ }
+ // Monstres
+ enemies.forEach(e=>{
+ if(e.hp<=0)return;
+ ctx.fillStyle="#b83d51";
+ ctx.beginPath();ctx.arc(e.x-x,e.y-y,17,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="white";ctx.font="12px Arial";
+ ctx.fillText("Monstre",e.x-x-22,e.y-y-25);
+ });
+ // Héros
+ ctx.fillStyle="#f1d8ae";
+ ctx.beginPath();ctx.arc(-x,-y,13,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#8a56bb";ctx.fillRect(-x-10,-y+8,20,20);
+ ctx.fillStyle="#f6d46c";ctx.fillRect(-x+8,-y-5,4,20);
+ // Magie
+ magic.forEach(m=>{
+ ctx.fillStyle="#72e8ff";
+ ctx.beginPath();ctx.arc(m.x-x,m.y-y,25-m.t,0,Math.PI*2);ctx.fill();
+ m.t--;
+ });
+ magic=magic.filter(m=>m.t>0);
+ ctx.restore();
+ requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
